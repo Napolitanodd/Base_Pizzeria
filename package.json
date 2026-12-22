@@ -1,0 +1,10 @@
+{
+  "name": "base-pizzeria",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "build": "esbuild src/pizza3d.js --bundle --minify --legal-comments=inline --outfile=js/pizza3d.js"
+  },
+  "devDependencies": { "esbuild": "^0.28.2", "three": "^0.188.0" }
+}

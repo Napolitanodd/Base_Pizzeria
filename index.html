@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Base Pizzeria</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="#">Base<span>Pizzeria</span></a>
+    <nav>
+      <a href="#menu">Menù</a>
+      <a href="#crea">Crea la tua</a>
+      <button id="apri-carrello" class="btn">Ordine (<span id="conta">0</span>)</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>La pizza, come la vuoi tu.</h1>
+    <p>Scegli dal menù, togli quello che non ti piace, cambia impasto oppure costruiscila da zero.</p>
+  </section>
+
+  <section class="intolleranze">
+    <strong>Ho intolleranze o allergie a:</strong>
+    <div id="filtri" class="chips"></div>
+    <p class="avviso">Le indicazioni sugli allergeni sono d'esempio. In cucina possono esserci contaminazioni: in caso di allergia o celiachia avvisa sempre il personale.</p>
+  </section>
+
+  <main>
+    <section id="menu">
+      <h2>Il menù</h2>
+      <div id="tabs" class="tabs"></div>
+      <div id="pizze" class="griglia"></div>
+    </section>
+
+    <section id="crea">
+      <h2>Crea la tua pizza</h2>
+      <div class="costruttore">
+        <div class="chat">
+          <div id="messaggi" class="messaggi" aria-live="polite"></div>
+          <div id="risposte" class="chips"></div>
+          <form id="chat-form">
+            <input id="chat-input" autocomplete="off" placeholder="Es. aggiungi funghi, togli basilico" aria-label="Scrivi al pizzaiolo">
+            <button class="btn">Invia</button>
+          </form>
+        </div>
+        <div class="forno">
+          <div id="pizza3d" role="img" aria-label="Anteprima 3D della tua pizza"></div>
+          <p class="suggerimento">Trascina per ruotare, rotella o due dita per zoomare</p>
+          <div id="riepilogo"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="personalizza"></dialog>
+  <dialog id="carrello" class="cassetto"></dialog>
+
+  <script src="js/data.js"></script>
+  <script src="js/orders.js"></script>
+  <script src="js/pizza3d.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/chatbot.js"></script>
+</body>
+</html>
