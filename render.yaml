@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: base-pizzeria
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: echo "nessuna build necessaria"
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PIN
+        sync: false # lo scegli tu durante la pubblicazione (almeno 8 caratteri)

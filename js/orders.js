@@ -12,8 +12,12 @@ window.Ordini = (function () {
     let pin = '';
     try { pin = sessionStorage.getItem('pin') || ''; } catch {}
     const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', 'X-Pin': pin } });
-    // Hosting statico (es. GitHub Pages): l'API non esiste
-    if (!(res.headers.get('content-type') || '').includes('application/json')) { demo = true; return null; }
+    if (!(res.headers.get('content-type') || '').includes('application/json')) {
+      // Hosting statico (es. GitHub Pages): l'API non esiste
+      if (res.status === 404 || res.status === 405) { demo = true; return null; }
+      // Server vero ma non disponibile: meglio un errore che un ordine perso
+      throw new Error('server non disponibile, riprova tra un minuto');
+    }
     const body = await res.json();
     if (!res.ok) throw Object.assign(new Error(body.errore || 'Errore'), { status: res.status });
     return body;

@@ -12,6 +12,16 @@ ingredienti e impasto, chatbot con pizza 3D, invio ordini e pannello cucina.
 - **Da tablet in cucina (stessa rete Wi-Fi):** `HOST=0.0.0.0 PIN=scegli-un-pin node server.js`
   (su Windows PowerShell: `$env:HOST="0.0.0.0"; $env:PIN="scegli-un-pin"; node server.js`)
 
+## Metterlo online (Render, piano gratuito)
+
+1. Apri https://render.com/deploy?repo=https://github.com/Napolitanodd/Base_Pizzeria
+2. Scegli il `PIN` della cucina (almeno 8 caratteri) e conferma.
+3. Il sito sarà all'indirizzo assegnato da Render; la cucina su `/cucina.html`.
+
+Limiti del piano gratuito: dopo 15 minuti senza traffico il server si ferma (il primo
+accesso successivo richiede circa un minuto) e **gli ordini salvati vengono persi** a ogni
+riavvio. Per un uso reale servono un piano a pagamento con disco o un database.
+
 ## Personalizzare
 
 Pizze, ingredienti, impasti, prezzi e allergeni sono in `js/data.js`.
@@ -22,7 +32,7 @@ La grafica è in `css/style.css`. Il 3D è in `src/pizza3d.js` (dopo le modifich
 
 - Gli allergeni sono **di esempio**: vanno verificati sulle etichette dei fornitori.
 - Il chatbot funziona a regole, non è un modello di intelligenza artificiale.
-- Mancano pagamenti, HTTPS, account, limite alle richieste e un database
+- Mancano pagamenti, account e un database (HTTPS lo fornisce l'hosting)
   (gli ordini sono salvati in `ordini.json`).
 - GitHub Pages ospita solo la parte grafica: gli ordini resterebbero in modalità demo.
   Per la cucina serve un hosting che esegua `server.js`.
