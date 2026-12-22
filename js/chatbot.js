@@ -122,7 +122,8 @@
   function ordina() {
     if (conflitti(C.allergeniDi(stato)).length) return dice('La pizza contiene un allergene che hai segnalato: modificala prima.');
     aggiungi({ pizzaId: null, ...stato });
-    dice('Aggiunta! La trovi in "Ordine", in alto.');
+    inizia();
+    dice('Pizza aggiunta! La trovi in "Ordine", in alto. Per farne un\'altra, scegli l\'impasto.');
   }
   $('#chat-input').oninput = etichetta;
   $('#chat-invia').onclick = () => $('#chat-input').value.trim() ? invia() : ordina();
@@ -138,6 +139,7 @@
   });
 
   function inizia() {
+    $('#chat-input').value = '';
     stato = { impasto: intolleranze.has('glutine') ? 'senzaglutine' : 'classico', ing: [] };
     passo = 0;
     $('#messaggi').replaceChildren();
