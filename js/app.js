@@ -105,10 +105,10 @@
     const campo = (name, placeholder, required) => el('input', { name, placeholder, required, value: vecchi[name], maxLength: name === 'note' ? 300 : name === 'nome' ? 60 : 30 });
     const form = el('form', {},
       campo('nome', 'Il tuo nome', true), campo('tavolo', 'Tavolo (vuoto se asporto)'), campo('note', 'Note per la cucina'),
-      el('button', { className: 'btn', textContent: 'Manda l\'ordine in cucina', disabled: !carrello.length }));
-    form.onsubmit = async e => {
-      e.preventDefault();
-      const bottone = form.querySelector('button');
+      el('button', { type: 'button', className: 'btn', textContent: 'Manda l\'ordine in cucina', disabled: !carrello.length }));
+    const bottone = form.querySelector('button');
+    const manda = async () => {
+      if (bottone.disabled || !form.reportValidity()) return;
       bottone.disabled = true;
       try {
         const dati = Object.fromEntries(new FormData(form));
@@ -121,6 +121,8 @@
         form.append(el('p', { className: 'allarme', textContent: 'Invio non riuscito: ' + err.message }));
       }
     };
+    bottone.onclick = manda;
+    form.onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); manda(); } };
     dlg.replaceChildren(
       el('div', { className: 'riga' }, el('h3', { textContent: 'Il tuo ordine' }),
         el('button', { className: 'btn chiaro', textContent: 'Chiudi', onclick: () => dlg.close() })),

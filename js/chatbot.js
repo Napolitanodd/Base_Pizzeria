@@ -119,14 +119,16 @@
     else dice('Non ho capito. Prova con "aggiungi rucola" o "togli cipolla", oppure usa i pulsanti.');
   }
 
-  $('#chat-form').onsubmit = e => {
-    e.preventDefault();
+  // Click e tasto Invio gestiti a mano: alcuni riquadri protetti bloccano l'invio dei moduli
+  const invia = () => {
     const frase = $('#chat-input').value.trim();
     if (!frase) return;
     $('#chat-input').value = '';
     dice(frase, 'io');
     capisci(frase);
   };
+  $('#chat-invia').onclick = invia;
+  $('#chat-input').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); invia(); } };
 
   document.addEventListener('intolleranze', () => {
     const tolti = stato.ing.filter(i => conflitti(C.ingredienti[i].allergeni).length);
