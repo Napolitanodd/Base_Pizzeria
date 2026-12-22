@@ -4,15 +4,14 @@
   const C = window.Catalogo;
   const { $, el, euro, intolleranze, conflitti, aggiungi } = window.App;
 
-  const passi = ['impasto', 'base', 'formaggi', 'salumi', 'verdure', 'extra', 'fine'];
+  const passi = ['impasto', 'formaggi', 'salumi', 'verdure', 'extra', 'fine'];
   const domande = {
     impasto: 'Ciao, sono il pizzaiolo virtuale! Se hai intolleranze selezionale in alto. Che impasto preferisci?',
-    base: 'Rossa o bianca?',
-    formaggi: 'Passiamo ai formaggi. Tocca per aggiungere o togliere, poi vai avanti.',
+    formaggi: 'Ora i condimenti, partendo da pomodoro e formaggi. Tocca per aggiungere o togliere, poi vai avanti.',
     salumi: 'Vuoi salumi o pesce?',
     verdure: 'E le verdure?',
     extra: 'Ultimo tocco?',
-    fine: 'La tua pizza è pronta! La aggiungo all\'ordine?',
+    fine: 'La tua pizza è pronta! Premi "Aggiungi all\'ordine".',
   };
   let stato, passo;
 
@@ -59,21 +58,11 @@
     let chips = [];
     if (p === 'impasto') chips = Object.entries(C.impasti).filter(([, m]) => !conflitti(m.allergeni).length)
       .map(([id, m]) => chip(m.nome, () => { dice(m.nome, 'io'); scegliImpasto(id); }));
-    else if (p === 'base') chips = [true, false].map(rossa => chip(rossa ? 'Rossa' : 'Bianca', () => {
-      dice(rossa ? 'Rossa' : 'Bianca', 'io'); toggle('pomodoro', rossa); avanti();
-    }));
-    // Se ha già scritto gli ingredienti, può proseguire senza cambiare la base
-    if (p === 'base' && stato.ing.length) chips.push(chip('Avanti →', avanti));
-    else if (p === 'fine') chips = [
-      chip('Aggiungi all\'ordine', () => {
-        if (conflitti(C.allergeniDi(stato)).length) return dice('La pizza contiene un allergene che hai segnalato: modificala prima.');
-        aggiungi({ pizzaId: null, ...stato }); dice('Fatto! La trovi in "Ordine", in alto.');
-      }),
-      chip('Ricomincia', inizia)];
+    else if (p === 'fine') chips = [chip('Ricomincia', inizia)];
     else {
-      const categorie = p === 'salumi' ? ['salumi', 'pesce'] : [p];
+      const categorie = p === 'salumi' ? ['salumi', 'pesce'] : p === 'formaggi' ? ['base', 'formaggi'] : [p];
       chips = Object.entries(C.ingredienti).filter(([, c]) => categorie.includes(c.cat) && !conflitti(c.allergeni).length)
-        .map(([id, c]) => chip(`${c.nome} +${euro(c.prezzo)}`, () => toggle(id), stato.ing.includes(id)));
+        .map(([id, c]) => chip(c.prezzo ? `${c.nome} +${euro(c.prezzo)}` : c.nome, () => toggle(id), stato.ing.includes(id)));
       chips.push(chip('Avanti →', avanti));
     }
     $('#risposte').replaceChildren(...chips);
@@ -124,10 +113,19 @@
     const frase = $('#chat-input').value.trim();
     if (!frase) return;
     $('#chat-input').value = '';
+    etichetta();
     dice(frase, 'io');
     capisci(frase);
   };
-  $('#chat-invia').onclick = invia;
+  // Un solo pulsante: con del testo scritto invia il messaggio, altrimenti aggiunge la pizza all'ordine
+  const etichetta = () => { $('#chat-invia').textContent = $('#chat-input').value.trim() ? 'Invia' : 'Aggiungi all\'ordine'; };
+  function ordina() {
+    if (conflitti(C.allergeniDi(stato)).length) return dice('La pizza contiene un allergene che hai segnalato: modificala prima.');
+    aggiungi({ pizzaId: null, ...stato });
+    dice('Aggiunta! La trovi in "Ordine", in alto.');
+  }
+  $('#chat-input').oninput = etichetta;
+  $('#chat-invia').onclick = () => $('#chat-input').value.trim() ? invia() : ordina();
   $('#chat-input').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); invia(); } };
 
   document.addEventListener('intolleranze', () => {

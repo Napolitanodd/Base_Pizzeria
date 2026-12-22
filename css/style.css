@@ -36,7 +36,7 @@ form input { width:100%; padding:9px 12px; border:1px solid var(--linea); border
 .messaggi { height:300px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
 .msg { padding:8px 12px; border-radius:12px; max-width:85%; background:#f1e8d8; align-self:flex-start; }
 .msg.io { background:var(--verde); color:#fff; align-self:flex-end; }
-#chat-form { display:flex; gap:8px; } #chat-form input { margin:0; min-width:0; }
+#chat-form { display:flex; gap:8px; } #chat-form input { margin:0; min-width:0; } #chat-invia { flex:none; }
 .forno { position:sticky; top:74px; }
 #pizza3d { height:380px; touch-action:none; cursor:grab; }
 .suggerimento { text-align:center; font-size:.8rem; color:#76665a; margin:4px 0 10px; }
