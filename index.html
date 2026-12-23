@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Base Pizzeria</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -31,7 +32,13 @@
     <section id="menu">
       <h2>Il menù</h2>
       <div id="tabs" class="tabs"></div>
-      <div id="pizze" class="griglia"></div>
+      <div class="quaderno"><div id="pizze"></div></div>
+      <div class="sfoglia">
+        <button type="button" id="pag-indietro">← Indietro</button>
+        <span id="pag-stato" aria-live="polite"></span>
+        <button type="button" id="pag-avanti">Avanti →</button>
+      </div>
+      <p class="suggerimento">Trascina l'angolo di una pagina per sfogliare, come in un quaderno vero</p>
     </section>
 
     <section id="crea">
@@ -60,6 +67,7 @@
   <script src="js/data.js"></script>
   <script src="js/orders.js"></script>
   <script src="js/pizza3d.js"></script>
+  <script src="js/pageflip.js"></script>
   <script src="js/app.js"></script>
   <script src="js/chatbot.js"></script>
 </body>

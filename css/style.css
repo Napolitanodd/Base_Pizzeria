@@ -40,6 +40,42 @@ form input { width:100%; padding:9px 12px; border:1px solid var(--linea); border
 .forno { position:sticky; top:74px; }
 #pizza3d { height:380px; touch-action:none; cursor:grab; }
 .suggerimento { text-align:center; font-size:.8rem; color:#76665a; margin:4px 0 10px; }
+/* Quaderno del menù */
+#menu h2, #menu .tabs { text-align:center; justify-content:center; }
+.quaderno { max-width:860px; margin:16px auto 0; padding:10px 0; overflow:hidden; }
+#pizze { margin:auto; transition:transform .6s ease; }
+.pagina { container-type:size; overflow:hidden; background-color:#fdf8e9; color:#2b2a33;
+  background-image:repeating-linear-gradient(transparent 0 27px, rgb(70 120 170 / .16) 27px 28px); box-shadow:inset 0 0 40px rgb(120 90 40 / .14); }
+.pagina .interno { position:absolute; inset:0; }
+.pagina:not(.copertina) .interno { padding:4cqh 7cqw 4cqh 12cqw; display:flex; flex-direction:column; gap:1.6cqh; }
+.pagina:not(.copertina)::before { content:''; position:absolute; top:0; bottom:0; left:9cqw; width:1px; background:rgb(190 60 60 / .45); }
+.pagina.sinistra { box-shadow:inset -28px 0 30px -18px rgb(80 50 20 / .4); }
+.pagina.destra { box-shadow:inset 28px 0 30px -18px rgb(80 50 20 / .4); }
+/* fori della rilegatura */
+.pagina:not(.copertina)::after { content:''; position:absolute; top:12px; bottom:12px; left:2cqw; width:9px;
+  background:radial-gradient(circle 4px at center, #6d5f4f 90%, transparent) 0 0 / 9px 36px repeat-y; }
+.pagina h2, .pagina h3, .etichetta { font-family:'Caveat','Segoe Print',cursive; }
+#menu .pagina h2 { margin:0; font-size:11cqw; color:var(--rosso); line-height:1; }
+.voce-menu { display:flex; flex-direction:column; align-items:flex-start; gap:.5cqh; flex:0 1 auto; }
+.voce-menu .titolo { display:flex; justify-content:space-between; align-items:baseline; width:100%; gap:8px; border-bottom:1px dashed #b9a98c; }
+.voce-menu h3 { margin:0; font-size:7cqw; }
+.voce-menu p { margin:0; font-size:3.7cqw; line-height:1.3; }
+.voce-menu small { font-size:3cqw; line-height:1.25; }
+.voce-menu .btn { font-size:3.4cqw; padding:.3cqh 3.5cqw; }
+.voce-menu .titolo b { white-space:nowrap; font-size:4.6cqw; }
+.numero { position:absolute; bottom:1.5cqh; right:5cqw; font-size:3cqw; color:#8a7a66; }
+.pagina.copertina { background:linear-gradient(120deg,#6e1d14,#a92a1c 45%,#7c2117); color:var(--crema);
+  box-shadow:inset 0 0 50px rgb(0 0 0 / .45); border-radius:4px; }
+.pagina.copertina .interno { display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.pagina.copertina::before { content:''; position:absolute; inset:4cqw; border:2px dashed rgb(251 244 232 / .5); border-radius:6px; }
+.etichetta { background:var(--carta); color:var(--scuro); width:70%; text-align:center; padding:5cqh 3cqw; border-radius:8px; box-shadow:0 4px 12px rgb(0 0 0 / .35); }
+.etichetta span, .etichetta strong { display:block; }
+.etichetta span { font-size:9cqw; } .etichetta strong { font-size:15cqw; line-height:1; color:var(--rosso); }
+.copertina p { font-size:4.5cqw; }
+.sfoglia { display:flex; justify-content:center; align-items:center; gap:14px; }
+#pag-stato { min-width:90px; text-align:center; font-weight:600; }
+.senza-sfoglio { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+.senza-sfoglio .pagina { position:relative; height:520px; }
 @media (max-width:760px) {
   .costruttore { grid-template-columns:1fr; }
   .forno { order:-1; position:static; }

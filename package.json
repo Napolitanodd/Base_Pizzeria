@@ -6,5 +6,9 @@
     "start": "node server.js",
     "build": "esbuild src/pizza3d.js --bundle --minify --legal-comments=inline --outfile=js/pizza3d.js"
   },
-  "devDependencies": { "esbuild": "^0.28.2", "three": "^0.188.0" }
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "page-flip": "^2.0.7",
+    "three": "^0.188.0"
+  }
 }

@@ -11,7 +11,6 @@
 
   const intolleranze = new Set();
   let carrello = [];
-  let categoria = 'rosse';
 
   const conflitti = lista => lista.filter(a => intolleranze.has(a));
 
@@ -38,22 +37,94 @@
   const aggiornaConta = () => { $('#conta').textContent = carrello.reduce((s, r) => s + r.qta, 0); };
   const nomeDi = r => (C.pizze.find(p => p.id === r.pizzaId) || { nome: 'La mia pizza' }).nome;
 
-  function disegnaMenu() {
-    $('#tabs').replaceChildren(...['rosse', 'bianche', 'gourmet'].map(c =>
-      el('button', { className: c === categoria ? 'attivo' : '', textContent: c[0].toUpperCase() + c.slice(1),
-        onclick: () => { categoria = c; disegnaMenu(); } })));
-    $('#pizze').replaceChildren(...C.pizze.filter(p => p.tipo === categoria).map(p => {
-      const avv = conflitti(C.allergeniDi({ impasto: 'classico', ing: p.ing }));
-      return el('article', { className: 'card' },
-        el('h3', { textContent: p.nome }),
-        el('p', { textContent: p.ing.map(i => C.ingredienti[i].nome).join(', ') }),
-        el('small', { textContent: 'Allergeni: ' + (C.allergeniDi({ impasto: 'classico', ing: p.ing }).join(', ') || 'nessuno') }),
-        avv.length ? el('small', { className: 'allarme', textContent: 'Da adattare: contiene ' + avv.join(', ') }) : null,
-        el('div', { className: 'riga' },
-          el('b', { textContent: euro(p.prezzo) }),
-          el('button', { className: 'btn', textContent: 'Personalizza', onclick: () => personalizza(p) })));
-    }));
+  const CATEGORIE = ['rosse', 'bianche', 'gourmet'];
+  const maiuscola = t => t[0].toUpperCase() + t.slice(1);
+
+  // Impagina il quaderno: copertina, pagine con 3 pizze al massimo, retro
+  const pagine = [{ copertina: true }];
+  const inizioCategoria = {};
+  CATEGORIE.forEach(c => {
+    const lista = C.pizze.filter(p => p.tipo === c);
+    inizioCategoria[c] = pagine.length;
+    const quante = Math.max(1, Math.ceil(lista.length / 3));
+    const perPagina = Math.ceil(lista.length / quante);
+    for (let i = 0; i < quante; i++) pagine.push({ categoria: c, pizze: lista.slice(i * perPagina, (i + 1) * perPagina), segue: i > 0 });
+  });
+  if (pagine.length % 2 === 0) pagine.push({ appunti: true });
+  pagine.push({ retro: true });
+
+  const fogli = pagine.map((pag, i) => {
+    const foglio = el('div', { className: 'pagina ' + (pag.copertina || pag.retro ? 'copertina' : i % 2 ? 'sinistra' : 'destra') });
+    if (pag.copertina || pag.retro) foglio.dataset.density = 'hard';
+    return foglio;
+  });
+
+  function voceMenu(p) {
+    const all = C.allergeniDi({ impasto: 'classico', ing: p.ing }), avv = conflitti(all);
+    return el('article', { className: 'voce-menu' },
+      el('div', { className: 'titolo' }, el('h3', { textContent: p.nome }), el('b', { textContent: euro(p.prezzo) })),
+      el('p', { textContent: p.ing.map(i => C.ingredienti[i].nome).join(', ') }),
+      el('small', { textContent: 'Allergeni: ' + (all.join(', ') || 'nessuno') }),
+      avv.length ? el('small', { className: 'allarme', textContent: 'Da adattare: contiene ' + avv.join(', ') }) : null,
+      el('button', { type: 'button', className: 'btn', textContent: 'Personalizza', onclick: () => personalizza(p) }));
   }
+
+  function disegnaMenu() {
+    pagine.forEach((pag, i) => {
+      let figli;
+      if (pag.copertina) figli = [el('div', { className: 'etichetta' }, el('span', { textContent: 'Base Pizzeria' }), el('strong', { textContent: 'Il menù' })),
+        el('p', { textContent: 'Sfoglia →' })];
+      else if (pag.retro) figli = [el('div', { className: 'etichetta' }, el('span', { textContent: 'Buon appetito!' }))];
+      else if (pag.appunti) figli = [el('h2', { textContent: 'Appunti' })];
+      else figli = [el('h2', { textContent: maiuscola(pag.categoria) + (pag.segue ? ' (segue)' : '') }),
+        ...pag.pizze.map(voceMenu), el('span', { className: 'numero', textContent: i })];
+      fogli[i].replaceChildren(el('div', { className: 'interno' }, ...figli));
+    });
+  }
+
+  const libro = $('#pizze');
+  libro.append(...fogli);
+  let sfoglio = null;
+  let pagina = 0;
+
+  function segnaPagina() {
+    // Con due pagine affiancate, l'indice è quello della pagina di sinistra
+    const corrente = pagine.slice(pagina, pagina + 2).find(p => p.categoria)?.categoria;
+    [...$('#tabs').children].forEach((b, k) => b.classList.toggle('attivo', CATEGORIE[k] === corrente));
+    $('#pag-stato').textContent = pagina === 0 ? 'Copertina' : pagina >= pagine.length - 1 ? 'Fine' : maiuscola(corrente || 'appunti');
+    $('#pag-indietro').disabled = pagina === 0;
+    $('#pag-avanti').disabled = pagina >= pagine.length - 1;
+    // Il quaderno chiuso (una sola copertina) resta al centro
+    const doppia = sfoglio && sfoglio.getOrientation() === 'landscape';
+    libro.style.transform = !doppia ? '' : pagina === 0 ? 'translateX(-25%)' : pagina >= pagine.length - 1 ? 'translateX(25%)' : '';
+  }
+
+  function avviaQuaderno() {
+    if (!window.St) { libro.classList.add('senza-sfoglio'); $('.sfoglia').hidden = true; return; }
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    sfoglio = new window.St.PageFlip(libro, {
+      width: 380, height: 570, size: 'stretch', minWidth: 280, maxWidth: 420, minHeight: 420, maxHeight: 630,
+      showCover: true, maxShadowOpacity: .45, flippingTime: calmo ? 100 : 850,
+      mobileScrollSupport: true, disableFlipByClick: true,
+    });
+    sfoglio.loadFromHTML(fogli);
+    sfoglio.on('flip', e => { pagina = e.data; segnaPagina(); });
+    sfoglio.on('changeOrientation', () => segnaPagina());
+    $('#pag-indietro').onclick = () => sfoglio.flipPrev();
+    $('#pag-avanti').onclick = () => sfoglio.flipNext();
+    $('#menu').onkeydown = e => {
+      if (e.key === 'ArrowRight') sfoglio.flipNext();
+      if (e.key === 'ArrowLeft') sfoglio.flipPrev();
+    };
+  }
+
+  function vaiA(categoria) {
+    if (!sfoglio) return fogli[inizioCategoria[categoria]].scrollIntoView({ block: 'center' });
+    sfoglio.turnToPage(inizioCategoria[categoria]);
+    pagina = sfoglio.getCurrentPageIndex();
+    segnaPagina();
+  }
+  $('#tabs').replaceChildren(...CATEGORIE.map(c => el('button', { type: 'button', textContent: maiuscola(c), onclick: () => vaiA(c) })));
 
   function personalizza(p) {
     const dlg = $('#personalizza');
@@ -142,5 +213,7 @@
     } })));
 
   disegnaMenu();
+  avviaQuaderno();
+  segnaPagina();
   window.App = { $, el, euro, intolleranze, conflitti, adatta, aggiungi };
 })();

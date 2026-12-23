@@ -22,6 +22,8 @@ Limiti del piano gratuito: dopo 15 minuti senza traffico il server si ferma (il 
 accesso successivo richiede circa un minuto) e **gli ordini salvati vengono persi** a ogni
 riavvio. Per un uso reale servono un piano a pagamento con disco o un database.
 
+Il menù è un quaderno sfogliabile ([StPageFlip](https://github.com/Nodlik/StPageFlip), licenza MIT).
+
 ## Personalizzare
 
 Pizze, ingredienti, impasti, prezzi e allergeni sono in `js/data.js`.
