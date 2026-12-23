@@ -26,7 +26,7 @@ function troppi(chiave, max, ms) {
 // Dietro un proxy (hosting) l'ultimo indirizzo della lista è quello aggiunto dal proxy
 const cliente = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',').pop().trim();
 const STATI = ['nuovo', 'in preparazione', 'pronto', 'consegnato'];
-const TIPI = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
+const TIPI = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg' };
 
 let ordini = [];
 try { ordini = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch {}
@@ -95,9 +95,9 @@ http.createServer(async (req, res) => {
     }
     // Solo i file pubblici del sito
     const file = url === '/' ? '/index.html' : url;
-    if (!/^\/(index\.html|cucina\.html|css\/[\w-]+\.css|js\/[\w-]+\.js)$/.test(file)) { res.writeHead(404); return res.end('Non trovato'); }
+    if (!/^\/(index\.html|cucina\.html|css\/[\w-]+\.css|js\/[\w-]+\.js|img\/[\w-]+\.jpg)$/.test(file)) { res.writeHead(404); return res.end('Non trovato'); }
     const dati = await fs.promises.readFile(path.join(__dirname, file));
-    res.writeHead(200, { 'Content-Type': TIPI[path.extname(file)] + '; charset=utf-8' });
+    res.writeHead(200, { 'Content-Type': TIPI[path.extname(file)] + (file.endsWith('.jpg') ? '' : '; charset=utf-8') });
     res.end(dati);
   } catch (e) {
     if (!res.headersSent) json(res, 400, { errore: e.message });
