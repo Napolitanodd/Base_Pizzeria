@@ -72,7 +72,7 @@
   function disegnaMenu() {
     pagine.forEach((pag, i) => {
       let figli;
-      if (pag.copertina) figli = [el('div', { className: 'etichetta' }, el('span', { textContent: 'Base Pizzeria' }), el('strong', { textContent: 'Il menù' })),
+      if (pag.copertina) figli = [el('div', { className: 'etichetta' }, el('span', { textContent: 'DEMO NEXORA' }), el('strong', { textContent: 'Il menù' })),
         el('p', { textContent: 'Sfoglia →' })];
       else if (pag.retro) figli = [el('div', { className: 'etichetta' }, el('span', { textContent: 'Buon appetito!' }))];
       else if (pag.appunti) figli = [el('h2', { textContent: 'Appunti' })];

@@ -1,4 +1,4 @@
-# Base_Pizzeria
+# DEMO NEXORA
 
 Base di un sito per pizzeria: menù (rosse, bianche, gourmet), personalizzazione di
 ingredienti e impasto, chatbot con pizza 3D, invio ordini e pannello cucina.
