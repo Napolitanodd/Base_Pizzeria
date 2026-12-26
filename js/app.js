@@ -126,6 +126,10 @@
   }
   $('#tabs').replaceChildren(...CATEGORIE.map(c => el('button', { type: 'button', textContent: maiuscola(c), onclick: () => vaiA(c) })));
 
+  // Anteprima 3D dentro la finestra di personalizzazione (creata una volta sola)
+  const anteprima = el('div', { className: 'anteprima3d' });
+  let visore;
+
   function personalizza(p) {
     const dlg = $('#personalizza');
     const scelta = adatta(p.ing);
@@ -137,26 +141,30 @@
 
     function disegna() {
       const it = item(), avv = conflitti(C.allergeniDi(it));
-      dlg.replaceChildren(
+      dlg.replaceChildren(...[
         el('h3', { textContent: p.nome }),
+        anteprima,
         el('h4', { textContent: 'Ingredienti (togli la spunta per rimuoverli)' }),
         ...elenco.map(id => el('label', {},
           el('input', { type: 'checkbox', checked: attivi.has(id),
-            onchange: e => { e.target.checked ? attivi.add(id) : attivi.delete(id); disegna(); } }),
+            onchange: e => { e.target.checked ? attivi.add(id) : attivi.delete(id); disegna(); visore?.aggiorna(item().ing, C.impasti[impasto].colore); } }),
           ` ${C.ingredienti[id].nome}`,
           C.ingredienti[id].allergeni.length ? el('small', { textContent: ` (${C.ingredienti[id].allergeni.join(', ')})` }) : null)),
         el('h4', { textContent: 'Impasto' }),
         ...Object.entries(C.impasti).map(([id, m]) => el('label', {},
-          el('input', { type: 'radio', name: 'impasto', checked: id === impasto, onchange: () => { impasto = id; disegna(); } }),
+          el('input', { type: 'radio', name: 'impasto', checked: id === impasto, onchange: () => { impasto = id; disegna(); visore?.aggiorna(item().ing, C.impasti[impasto].colore); } }),
           ` ${m.nome}${m.prezzo ? ' +' + euro(m.prezzo) : ''} `, el('small', { textContent: m.note }))),
         avv.length ? el('p', { className: 'allarme', textContent: 'Attenzione, contiene: ' + avv.join(', ') }) : null,
         el('div', { className: 'riga' },
           el('button', { className: 'btn chiaro', textContent: 'Annulla', onclick: () => dlg.close() }),
           el('button', { className: 'btn', textContent: 'Aggiungi · ' + euro(C.prezzoUnitario(it)),
-            onclick: () => { aggiungi(it); dlg.close(); } })));
+            onclick: () => { aggiungi(it); dlg.close(); } }))].filter(Boolean));
     }
     disegna();
     dlg.showModal();
+    if (visore === undefined) visore = window.Pizza3D?.crea(anteprima) || null;
+    if (!visore) anteprima.hidden = true;
+    visore?.aggiorna(item().ing, C.impasti[impasto].colore);
   }
 
   function disegnaCarrello(messaggio) {
@@ -194,12 +202,12 @@
     };
     bottone.onclick = manda;
     form.onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); manda(); } };
-    dlg.replaceChildren(
+    dlg.replaceChildren(...[
       el('div', { className: 'riga' }, el('h3', { textContent: 'Il tuo ordine' }),
         el('button', { className: 'btn chiaro', textContent: 'Chiudi', onclick: () => dlg.close() })),
       messaggio ? el('p', { className: 'ok', textContent: messaggio }) : null,
       ...(righe.length ? righe : [el('p', { textContent: 'Il carrello è vuoto.' })]),
-      el('h4', { textContent: 'Totale ' + euro(totale) }), form);
+      el('h4', { textContent: 'Totale ' + euro(totale) }), form].filter(Boolean));
   }
   $('#apri-carrello').onclick = () => { disegnaCarrello(); $('#carrello').showModal(); };
 
@@ -215,5 +223,5 @@
   disegnaMenu();
   avviaQuaderno();
   segnaPagina();
-  window.App = { $, el, euro, intolleranze, conflitti, adatta, aggiungi };
+  window.App = { $, el, euro, intolleranze, conflitti, adatta, aggiungi, personalizza };
 })();

@@ -19,9 +19,24 @@
   </header>
 
   <section class="hero">
-    <img class="marchio" src="img/logo-nexora.jpg" alt="Nexora · Technology · Artificial Intelligence" width="800" height="800">
-    <h1>La pizza, come la vuoi tu.</h1>
-    <p>Scegli dal menù, togli quello che non ti piace, cambia impasto oppure costruiscila da zero.</p>
+    <div class="intro">
+      <img class="marchio" src="img/logo-nexora.jpg" alt="Nexora · Technology · Artificial Intelligence" width="800" height="800">
+      <h1>La pizza, come la vuoi tu.</h1>
+      <p>Scegli dal menù, togli quello che non ti piace, cambia impasto oppure costruiscila da zero.</p>
+      <p class="azioni"><a class="btn" href="#menu">Sfoglia il menù</a><a class="btn chiaro" href="#crea">Crea la tua</a></p>
+    </div>
+    <div class="vetrina">
+      <div id="vetrina3d" role="img" aria-label="Pizza in 3D"></div>
+      <div class="targa">
+        <button type="button" id="v-prima" aria-label="Pizza precedente">‹</button>
+        <div aria-live="polite"><strong id="v-nome"></strong><span id="v-prezzo"></span></div>
+        <button type="button" id="v-dopo" aria-label="Pizza successiva">›</button>
+      </div>
+      <p class="azioni">
+        <button type="button" id="v-scomponi" aria-pressed="false">Scomponi gli strati</button>
+        <button type="button" id="v-ordina" class="btn">Personalizza questa</button>
+      </p>
+    </div>
   </section>
 
   <section class="intolleranze">
@@ -72,5 +87,6 @@
   <script src="js/pageflip.js"></script>
   <script src="js/app.js"></script>
   <script src="js/chatbot.js"></script>
+  <script src="js/effetti.js"></script>
 </body>
 </html>

@@ -24,6 +24,9 @@ riavvio. Per un uso reale servono un piano a pagamento con disco o un database.
 
 Il menù è un quaderno sfogliabile ([StPageFlip](https://github.com/Nodlik/StPageFlip), licenza MIT).
 
+L'interfaccia è in 3D: vetrina interattiva (`js/effetti.js`), pizze animate (`src/pizza3d.js`)
+e anteprima 3D nella personalizzazione.
+
 ## Personalizzare
 
 Pizze, ingredienti, impasti, prezzi e allergeni sono in `js/data.js`.
