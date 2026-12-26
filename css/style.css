@@ -142,3 +142,10 @@ dialog[open] { animation:apri .45s ease; }
 #vetrina3d { -webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent); mask-image:radial-gradient(closest-side,#000 82%,transparent); }
 #apri-carrello { white-space:nowrap; }
 @media (max-width:420px) { .logo { font-size:1.05rem; } .logo img { width:46px; height:30px; margin-right:6px; } }
+fieldset { border:1px solid var(--linea); border-radius:12px; margin:4px 0 14px; padding:10px 12px; min-width:0; }
+legend { font-weight:700; padding:0 6px; }
+.metodi { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px; }
+dialog label.metodo { display:flex; align-items:center; justify-content:center; gap:8px; padding:12px; border:1px solid var(--linea); border-radius:12px; cursor:pointer; box-shadow:0 4px 0 #07101f; }
+dialog label.metodo:has(:checked) { border-color:var(--ciano); background:rgb(34 211 245 / .18); }
+form .metodo input { width:auto; margin:0; box-shadow:none; }
+.pagamento { font-weight:700; color:var(--ciano); }

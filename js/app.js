@@ -11,6 +11,7 @@
 
   const intolleranze = new Set();
   let carrello = [];
+  let pagamento = ''; // resta scelto mentre si modifica il carrello
 
   const conflitti = lista => lista.filter(a => intolleranze.has(a));
 
@@ -169,7 +170,7 @@
 
   function disegnaCarrello(messaggio) {
     const dlg = $('#carrello');
-    const vecchi = Object.fromEntries(['nome', 'tavolo', 'note'].map(n => [n, dlg.querySelector(`[name=${n}]`)?.value || '']));
+    const vecchi = Object.fromEntries(['nome', 'tavolo', 'note', 'pagaCon'].map(n => [n, dlg.querySelector(`[name=${n}]`)?.value || '']));
     const totale = carrello.reduce((s, r) => s + C.prezzoUnitario(r) * r.qta, 0);
     const righe = carrello.map((r, i) => {
       const avv = conflitti(C.allergeniDi(r));
@@ -182,8 +183,23 @@
           el('button', { textContent: '+', ariaLabel: 'Una in più', onclick: () => cambia(1) })));
     });
     const campo = (name, placeholder, required) => el('input', { name, placeholder, required, value: vecchi[name], maxLength: name === 'note' ? 300 : name === 'nome' ? 60 : 30 });
+    // Contanti: si può indicare la banconota per preparare il resto
+    const pagaCon = campo('pagaCon', 'Con quanto paghi? (facoltativo, per il resto)');
+    Object.assign(pagaCon, { type: 'number', step: '0.01', min: totale.toFixed(2), max: 1000, inputMode: 'decimal' });
+    const nota = el('small', {});
+    const aggiornaPagamento = () => {
+      pagaCon.hidden = pagaCon.disabled = pagamento !== 'contanti';
+      nota.textContent = pagamento === 'carta' ? 'Pagherai con il POS alla cassa o alla consegna.' : '';
+    };
+    const scelta = (valore, testo) => el('label', { className: 'metodo' },
+      el('input', { type: 'radio', name: 'pagamento', value: valore, required: true, checked: pagamento === valore,
+        onchange: () => { pagamento = valore; aggiornaPagamento(); } }),
+      el('span', { textContent: testo }));
+    const metodi = el('fieldset', {}, el('legend', { textContent: 'Come vuoi pagare?' }),
+      el('div', { className: 'metodi' }, scelta('contanti', '💶 Contanti'), scelta('carta', '💳 Carta')), pagaCon, nota);
+    aggiornaPagamento();
     const form = el('form', {},
-      campo('nome', 'Il tuo nome', true), campo('tavolo', 'Tavolo (vuoto se asporto)'), campo('note', 'Note per la cucina'),
+      campo('nome', 'Il tuo nome', true), campo('tavolo', 'Tavolo (vuoto se asporto)'), campo('note', 'Note per la cucina'), metodi,
       el('button', { type: 'button', className: 'btn', textContent: 'Manda l\'ordine in cucina', disabled: !carrello.length }));
     const bottone = form.querySelector('button');
     const manda = async () => {
@@ -193,7 +209,7 @@
         const dati = Object.fromEntries(new FormData(form));
         const ordine = await window.Ordini.invia({ ...dati, intolleranze: [...intolleranze], totale,
           righe: carrello.map(r => ({ ...r, nome: nomeDi(r), unitario: C.prezzoUnitario(r) })) });
-        carrello = []; aggiornaConta(); form.reset();
+        carrello = []; pagamento = ''; aggiornaConta(); form.reset();
         disegnaCarrello(`Ordine n. ${ordine.id} inviato in cucina!` + (window.Ordini.demo ? ' (modalità demo: resta in questo browser)' : ''));
       } catch (err) {
         bottone.disabled = false;

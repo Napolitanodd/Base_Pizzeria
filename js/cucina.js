@@ -1,6 +1,7 @@
 (function () {
   const C = window.Catalogo;
   const el = (tag, props = {}, ...figli) => { const e = Object.assign(document.createElement(tag), props); e.append(...figli.filter(Boolean)); return e; };
+  const euro = n => Number(n).toFixed(2).replace('.', ',') + ' €';
   const prossimo = { nuovo: ['in preparazione', 'Inizia'], 'in preparazione': ['pronto', 'Pronto'], pronto: ['consegnato', 'Consegnato'] };
   const info = document.querySelector('#info');
   let ultimo = '';
@@ -26,6 +27,8 @@
             tolti.length ? el('small', { className: 'allarme', textContent: 'SENZA: ' + tolti.map(i => C.ingredienti[i].nome).join(', ') }) : null);
         }),
         o.note ? el('p', { textContent: 'Note: ' + o.note }) : null,
+        o.pagamento ? el('p', { className: 'pagamento', textContent: `Da incassare ${euro(o.totale)} · ` + (o.pagamento === 'carta' ? 'CARTA (POS)' :
+          'CONTANTI' + (o.pagaCon ? ` · paga con ${euro(Number(o.pagaCon))}, resto ${euro(o.pagaCon - o.totale)}` : '')) }) : null,
         el('button', { className: 'btn', textContent: prossimo[o.stato][1],
           onclick: async () => { await window.Ordini.stato(o.id, prossimo[o.stato][0]); aggiorna(); } }))));
     } catch (e) {

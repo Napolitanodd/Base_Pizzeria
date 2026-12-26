@@ -53,10 +53,15 @@ function valida(b) {
     const item = { pizzaId: pizza ? pizza.id : null, impasto: r.impasto, ing: r.ing, qta };
     return { ...item, nome: pizza ? pizza.nome : 'La mia pizza', unitario: C.prezzoUnitario(item) };
   });
+  const totale = Math.round(righe.reduce((s, r) => s + r.unitario * r.qta, 0) * 100) / 100;
+  if (!['contanti', 'carta'].includes(b.pagamento)) throw new Error('Scegli come pagare: carta o contanti');
+  const pagaCon = b.pagamento === 'contanti' && b.pagaCon ? Number(b.pagaCon) : null;
+  if (pagaCon !== null && !(pagaCon >= totale && pagaCon <= 1000)) throw new Error('Importo in contanti non valido');
   return {
+    pagamento: b.pagamento, pagaCon,
     nome, tavolo, note: testo(b.note, 300),
     intolleranze: (Array.isArray(b.intolleranze) ? b.intolleranze : []).filter(a => C.allergeni.includes(a)),
-    righe, totale: Math.round(righe.reduce((s, r) => s + r.unitario * r.qta, 0) * 100) / 100,
+    righe, totale,
   };
 }
 

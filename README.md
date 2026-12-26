@@ -37,7 +37,8 @@ La grafica è in `css/style.css`. Il 3D è in `src/pizza3d.js` (dopo le modifich
 
 - Gli allergeni sono **di esempio**: vanno verificati sulle etichette dei fornitori.
 - Il chatbot funziona a regole, non è un modello di intelligenza artificiale.
-- Mancano pagamenti, account e un database (HTTPS lo fornisce l'hosting)
+- Il cliente sceglie carta o contanti ma **paga di persona**; manca il pagamento online.
+- Mancano account e un database (HTTPS lo fornisce l'hosting)
   (gli ordini sono salvati in `ordini.json`).
 - GitHub Pages ospita solo la parte grafica: gli ordini resterebbero in modalità demo.
   Per la cucina serve un hosting che esegua `server.js`.
