@@ -39,8 +39,7 @@
     } catch (e) {
       if (e.status === 401) {
         clearInterval(timer);
-        const pin = prompt('PIN della cucina');
-        if (pin) { sessionStorage.setItem('pin', pin); location.reload(); }
+        window.Accesso?.chiedi();
       }
       info.textContent = 'Errore: ' + e.message;
     }

@@ -27,6 +27,12 @@ Il menù è un quaderno sfogliabile ([StPageFlip](https://github.com/Nodlik/StPa
 L'interfaccia è in 3D: vetrina interattiva (`js/effetti.js`), pizze animate (`src/pizza3d.js`)
 e anteprima 3D nella personalizzazione.
 
+## L'app
+
+Il sito si installa come app (Android: **Installa app**; iPhone: Safari > Condividi >
+**Aggiungi alla schermata Home**). In basso ci sono tre sezioni: **Ordina** (libera),
+**Cucina** e **Gestione** (protette dalla password impostata in `PIN`).
+
 ## Database e gestione
 
 La pagina `/gestione.html` (protetta dal PIN) mostra clienti, incassi, medie, pizze più

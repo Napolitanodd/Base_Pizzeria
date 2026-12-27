@@ -24,10 +24,12 @@ function troppi(chiave, max, ms) {
   if (!c || ora > c.fine) contatori.set(chiave, c = { n: 0, fine: ora + ms });
   return ++c.n > max;
 }
+const bloccato = (chiave, max) => { const c = contatori.get(chiave); return !!c && Date.now() <= c.fine && c.n >= max; };
 // Dietro un proxy (hosting) l'ultimo indirizzo della lista è quello aggiunto dal proxy
-const cliente = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',').pop().trim();
+// Su Render l'indirizzo vero del visitatore è in cf-connecting-ip
+const cliente = req => String((process.env.RENDER && req.headers['cf-connecting-ip']) ||req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',').pop().trim();
 const STATI = ['nuovo', 'in preparazione', 'pronto', 'consegnato', 'annullato'];
-const TIPI = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg' };
+const TIPI = { '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg' };
 
 const json = (res, code, body) => {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -80,8 +82,9 @@ http.createServer(async (req, res) => {
         if (troppi('ordini:' + cliente(req), 30, 60000)) return json(res, 429, { errore: 'Troppi ordini ravvicinati, riprova tra un minuto' });
         return json(res, 201, await archivio.aggiungiOrdine(valida(await corpo(req))));
       }
+      if (PIN && bloccato('pin:' + cliente(req), 10)) return json(res, 429, { errore: 'Troppi tentativi, attendi 5 minuti' });
       if (PIN && req.headers['x-pin'] !== PIN) {
-        if (req.headers['x-pin'] && troppi('pin:' + cliente(req), 10, 300000)) return json(res, 429, { errore: 'Troppi tentativi, attendi 5 minuti' });
+        if (req.headers['x-pin']) troppi('pin:' + cliente(req), 10, 300000);
         return json(res, 401, { errore: 'PIN richiesto' });
       }
       if (cosa === 'ordini' && !id && req.method === 'GET') return json(res, 200, await archivio.aperti());
@@ -105,9 +108,9 @@ http.createServer(async (req, res) => {
     }
     // Solo i file pubblici del sito
     const file = url === '/' ? '/index.html' : url;
-    if (!/^\/(index\.html|cucina\.html|gestione\.html|css\/[\w-]+\.css|js\/[\w-]+\.js|img\/[\w-]+\.jpg)$/.test(file)) { res.writeHead(404); return res.end('Non trovato'); }
+    if (!/^\/(index\.html|cucina\.html|gestione\.html|sw\.js|manifest\.webmanifest|css\/[\w-]+\.css|js\/[\w-]+\.js|img\/[\w-]+\.(jpg|png))$/.test(file)) { res.writeHead(404); return res.end('Non trovato'); }
     const dati = await fs.promises.readFile(path.join(__dirname, file));
-    res.writeHead(200, { 'Content-Type': TIPI[path.extname(file)] + (file.endsWith('.jpg') ? '' : '; charset=utf-8') });
+    res.writeHead(200, { 'Content-Type': TIPI[path.extname(file)] + (/\.(jpg|png)$/.test(file) ? '' : '; charset=utf-8') });
     res.end(dati);
   } catch (e) {
     if (!res.headersSent) json(res, e.status || 400, { errore: e.message });
