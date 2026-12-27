@@ -170,7 +170,7 @@
 
   function disegnaCarrello(messaggio) {
     const dlg = $('#carrello');
-    const vecchi = Object.fromEntries(['nome', 'tavolo', 'note', 'pagaCon'].map(n => [n, dlg.querySelector(`[name=${n}]`)?.value || '']));
+    const vecchi = Object.fromEntries(['nome', 'tavolo', 'persone', 'note', 'pagaCon'].map(n => [n, dlg.querySelector(`[name=${n}]`)?.value || '']));
     const totale = carrello.reduce((s, r) => s + C.prezzoUnitario(r) * r.qta, 0);
     const righe = carrello.map((r, i) => {
       const avv = conflitti(C.allergeniDi(r));
@@ -198,8 +198,10 @@
     const metodi = el('fieldset', {}, el('legend', { textContent: 'Come vuoi pagare?' }),
       el('div', { className: 'metodi' }, scelta('contanti', '💶 Contanti'), scelta('carta', '💳 Carta')), pagaCon, nota);
     aggiornaPagamento();
+    const persone = campo('persone', 'Quante persone siete?');
+    Object.assign(persone, { type: 'number', min: 1, max: 30, step: 1, inputMode: 'numeric' });
     const form = el('form', {},
-      campo('nome', 'Il tuo nome', true), campo('tavolo', 'Tavolo (vuoto se asporto)'), campo('note', 'Note per la cucina'), metodi,
+      campo('nome', 'Il tuo nome', true), campo('tavolo', 'Tavolo (vuoto se asporto)'), persone, campo('note', 'Note per la cucina'), metodi,
       el('button', { type: 'button', className: 'btn', textContent: 'Manda l\'ordine in cucina', disabled: !carrello.length }));
     const bottone = form.querySelector('button');
     const manda = async () => {
@@ -207,7 +209,7 @@
       bottone.disabled = true;
       try {
         const dati = Object.fromEntries(new FormData(form));
-        const ordine = await window.Ordini.invia({ ...dati, intolleranze: [...intolleranze], totale,
+        const ordine = await window.Ordini.invia({ ...dati, persone: Number(dati.persone) || 1, intolleranze: [...intolleranze], totale,
           righe: carrello.map(r => ({ ...r, nome: nomeDi(r), unitario: C.prezzoUnitario(r) })) });
         carrello = []; pagamento = ''; aggiornaConta(); form.reset();
         disegnaCarrello(`Ordine n. ${ordine.id} inviato in cucina!` + (window.Ordini.demo ? ' (modalità demo: resta in questo browser)' : ''));

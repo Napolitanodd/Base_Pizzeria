@@ -12,3 +12,7 @@ services:
         value: 0.0.0.0
       - key: PIN
         sync: false # lo scegli tu durante la pubblicazione (almeno 8 caratteri)
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false

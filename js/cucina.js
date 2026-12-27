@@ -8,7 +8,7 @@
 
   async function aggiorna() {
     try {
-      const ordini = (await window.Ordini.lista()).filter(o => o.stato !== 'consegnato');
+      const ordini = (await window.Ordini.lista()).filter(o => !['consegnato', 'annullato'].includes(o.stato));
       info.textContent = (window.Ordini.demo ? 'Modalità demo (solo questo browser). ' : '') + (ordini.length ? `${ordini.length} ordini aperti` : 'Nessun ordine in attesa.');
       const firma = JSON.stringify(ordini.map(o => [o.id, o.stato]));
       if (firma === ultimo) return;
@@ -30,7 +30,12 @@
         o.pagamento ? el('p', { className: 'pagamento', textContent: `Da incassare ${euro(o.totale)} · ` + (o.pagamento === 'carta' ? 'CARTA (POS)' :
           'CONTANTI' + (o.pagaCon ? ` · paga con ${euro(Number(o.pagaCon))}, resto ${euro(o.pagaCon - o.totale)}` : '')) }) : null,
         el('button', { className: 'btn', textContent: prossimo[o.stato][1],
-          onclick: async () => { await window.Ordini.stato(o.id, prossimo[o.stato][0]); aggiorna(); } }))));
+          onclick: async () => { await window.Ordini.stato(o.id, prossimo[o.stato][0]); aggiorna(); } }),
+        // Due tocchi per annullare: gli ordini annullati non contano negli incassi
+        el('button', { textContent: 'Annulla ordine', onclick: async e => {
+          if (e.target.dataset.sicuro) { await window.Ordini.stato(o.id, 'annullato'); return aggiorna(); }
+          e.target.dataset.sicuro = '1'; e.target.textContent = 'Tocca di nuovo per annullare';
+        } }))));
     } catch (e) {
       if (e.status === 401) {
         clearInterval(timer);

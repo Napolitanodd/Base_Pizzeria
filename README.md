@@ -27,6 +27,18 @@ Il menù è un quaderno sfogliabile ([StPageFlip](https://github.com/Nodlik/StPa
 L'interfaccia è in 3D: vetrina interattiva (`js/effetti.js`), pizze animate (`src/pizza3d.js`)
 e anteprima 3D nella personalizzazione.
 
+## Database e gestione
+
+La pagina `/gestione.html` (protetta dal PIN) mostra clienti, incassi, medie, pizze più
+ordinate, consumi e magazzino. Per conservare i dati:
+
+1. Crea un progetto su https://supabase.com.
+2. In **SQL Editor** esegui `database/schema.sql`.
+3. Su Render, in **Environment**, imposta `SUPABASE_URL` (indirizzo del progetto) e
+   `SUPABASE_SECRET_KEY` (chiave segreta `sb_secret_...`). Non metterle mai nel codice.
+
+Sul piano gratuito Supabase mette in pausa il progetto dopo una settimana di inattività.
+
 ## Personalizzare
 
 Pizze, ingredienti, impasti, prezzi e allergeni sono in `js/data.js`.

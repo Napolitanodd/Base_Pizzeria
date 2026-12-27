@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestione · DEMO NEXORA</title>
+  <link rel="icon" href="img/marchio-nexora.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top"><span class="logo"><img src="img/marchio-nexora.jpg" alt="DEMO NEXORA" width="62" height="40">Gestione<span>Locale</span></span><nav><a href="cucina.html">Cucina</a></nav></header>
+  <main class="gestione">
+    <p id="info" role="status">Caricamento…</p>
+    <div id="contenuto" hidden>
+      <h2>Oggi</h2><div id="oggi" class="numeri"></div>
+      <h2>Medie e totali</h2><div id="medie" class="numeri"></div>
+      <h2>Incasso degli ultimi 14 giorni</h2>
+      <div class="card"><div id="grafico" class="grafico"></div><p id="dettaglio" aria-live="polite"></p>
+        <details><summary>Vedi come tabella</summary><div class="scorri"><table id="giorni"></table></div></details></div>
+      <h2>Pizze più ordinate</h2><div class="card scorri"><table id="top"></table></div>
+      <h2>Magazzino e consumi</h2>
+      <div class="card">
+        <form id="carico" class="riga-carico">
+          <select name="ingrediente" aria-label="Ingrediente" required></select>
+          <input name="kg" type="number" step="0.001" placeholder="Quantità in kg" aria-label="Quantità in kg" required>
+          <button class="btn">Registra carico</button>
+        </form>
+        <small>Scrivi un numero negativo per correggere una giacenza. I consumi sono stime calcolate dalle ricette in server-lib/ricette.js.</small>
+        <div class="scorri"><table id="magazzino"></table></div>
+      </div>
+    </div>
+  </main>
+  <script src="js/gestione.js"></script>
+</body>
+</html>
