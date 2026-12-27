@@ -200,8 +200,13 @@
     aggiornaPagamento();
     const persone = campo('persone', 'Quante persone siete?');
     Object.assign(persone, { type: 'number', min: 1, max: 30, step: 1, inputMode: 'numeric' });
+    // Le intolleranze sono dati sulla salute: si inviano solo con il consenso
+    const consenso = intolleranze.size ? el('label', { className: 'consenso' },
+      el('input', { type: 'checkbox', name: 'consenso', required: true }),
+      ` Acconsento a comunicare alla cucina le mie intolleranze (${[...intolleranze].join(', ')})`) : '';
     const form = el('form', {},
-      campo('nome', 'Il tuo nome', true), campo('tavolo', 'Tavolo (vuoto se asporto)'), persone, campo('note', 'Note per la cucina'), metodi,
+      campo('nome', 'Il tuo nome', true), campo('tavolo', 'Tavolo (vuoto se asporto)'), persone, campo('note', 'Note per la cucina'), consenso, metodi,
+      el('a', { href: 'privacy.html', textContent: 'Informativa privacy' }),
       el('button', { type: 'button', className: 'btn', textContent: 'Manda l\'ordine in cucina', disabled: !carrello.length }));
     const bottone = form.querySelector('button');
     const manda = async () => {

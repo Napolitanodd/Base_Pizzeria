@@ -46,6 +46,9 @@ function suSupabase() {
     },
     async cambiaStato(id, stato) {
       const [r] = await rest(`nexora_ordini?id=eq.${id}`, { method: 'PATCH', body: { stato }, headers: ritorna });
+      // A ordine chiuso le intolleranze non servono più: si cancellano
+      if (r && !APERTI.includes(stato) && r.dati.intolleranze?.length)
+        await rest(`nexora_ordini?id=eq.${id}`, { method: 'PATCH', body: { dati: { ...r.dati, intolleranze: [] } }, headers: ritorna });
       return r ? ordine(r) : null;
     },
     async tutti() { return (await tutte('nexora_ordini?select=*&order=id')).map(ordine); },
@@ -56,13 +59,14 @@ function suSupabase() {
     async clientePerEmail(email) { return (await rest(`nexora_clienti?select=*&email=eq.${encodeURIComponent(email)}`))[0] || null; },
     async clientePerId(id) { return (await rest(`nexora_clienti?select=*&id=eq.${id}`))[0] || null; },
     async creaCliente(c) { return (await rest('nexora_clienti', { method: 'POST', body: c, headers: ritorna }))[0]; },
+    async aggiornaCliente(id, campi) { return (await rest(`nexora_clienti?id=eq.${id}`, { method: 'PATCH', body: campi, headers: ritorna }))[0]; },
     async contaClienti() { return (await tutte('nexora_clienti?select=id&order=id')).length; },
     async ordiniDi(id) { return (await rest(`nexora_ordini?select=*&dati->>clienteId=eq.${id}&order=id.desc&limit=30`)).map(ordine); },
     async eliminaCliente(id) {
       // Gli ordini restano per la contabilità, ma senza dati personali
       for (const r of await tutte(`nexora_ordini?select=*&dati->>clienteId=eq.${id}&order=id`)) {
         const { clienteId, ...dati } = r.dati;
-        await rest(`nexora_ordini?id=eq.${r.id}`, { method: 'PATCH', body: { dati: { ...dati, nome: 'Cliente', note: '' } }, headers: ritorna });
+        await rest(`nexora_ordini?id=eq.${r.id}`, { method: 'PATCH', body: { dati: { ...dati, nome: 'Cliente', note: '', intolleranze: [] } }, headers: ritorna });
       }
       await rest(`nexora_clienti?id=eq.${id}`, { method: 'DELETE', headers: ritorna });
     },
@@ -87,7 +91,11 @@ function suFile(cartella) {
     async aperti() { return ordini.dati.filter(o => APERTI.includes(o.stato)); },
     async cambiaStato(id, stato) {
       const o = ordini.dati.find(x => x.id === id);
-      if (o) { o.stato = stato; ordini.salva(); }
+      if (o) {
+        o.stato = stato;
+        if (!APERTI.includes(stato)) o.intolleranze = [];
+        ordini.salva();
+      }
       return o || null;
     },
     async tutti() { return ordini.dati; },
@@ -97,14 +105,19 @@ function suFile(cartella) {
     async clientePerId(id) { return clienti.dati.find(c => c.id === id) || null; },
     async creaCliente(c) {
       if (clienti.dati.some(x => x.email === c.email)) throw Object.assign(new Error('Questa email è già registrata'), { status: 409 });
-      const nuovo = { ...c, id: clienti.dati.reduce((n, x) => Math.max(n, x.id), 0) + 1 };
+      const nuovo = { verificata: false, ...c, id: clienti.dati.reduce((n, x) => Math.max(n, x.id), 0) + 1 };
       clienti.dati.push(nuovo); clienti.salva();
       return nuovo;
+    },
+    async aggiornaCliente(id, campi) {
+      const c = clienti.dati.find(x => x.id === id);
+      Object.assign(c, campi); clienti.salva();
+      return c;
     },
     async contaClienti() { return clienti.dati.length; },
     async ordiniDi(id) { return ordini.dati.filter(o => o.clienteId === id).reverse().slice(0, 30); },
     async eliminaCliente(id) {
-      for (const o of ordini.dati) if (o.clienteId === id) { delete o.clienteId; o.nome = 'Cliente'; o.note = ''; }
+      for (const o of ordini.dati) if (o.clienteId === id) { delete o.clienteId; o.nome = 'Cliente'; o.note = ''; o.intolleranze = []; }
       ordini.salva();
       const i = clienti.dati.findIndex(c => c.id === id);
       if (i >= 0) clienti.dati.splice(i, 1);

@@ -32,18 +32,21 @@
     const errore = el('p', { className: 'allarme', textContent: avviso || '' });
     errore.setAttribute('role', 'alert');
     const form = el('form', { className: 'modulo' },
-      nuovo ? campo('nome', 'Nome', { autocomplete: 'name', maxLength: 60 }) : null,
+      ...[nuovo ? campo('nome', 'Nome', { autocomplete: 'name', maxLength: 60 }) : null].filter(Boolean),
       campo('email', 'Email', { type: 'email', autocomplete: 'email', maxLength: 120 }),
       campo('password', nuovo ? 'Password (almeno 8 caratteri)' : 'Password',
         { type: 'password', autocomplete: nuovo ? 'new-password' : 'current-password', minLength: nuovo ? 8 : 1, maxLength: 200 }),
       nuovo ? el('small', { textContent: 'Salviamo nome, email e i tuoi ordini per mostrarti lo storico. Puoi eliminare l\'account quando vuoi.' }) : null,
+      nuovo ? el('a', { href: 'privacy.html', textContent: 'Informativa privacy' }) : null,
       errore, el('button', { className: 'btn', textContent: nuovo ? 'Crea account' : 'Entra' }),
+      nuovo ? null : el('button', { type: 'button', textContent: 'Password dimenticata?', onclick: () => recupero() }),
       el('button', { type: 'button', className: 'btn chiaro', textContent: nuovo ? 'Ho già un account' : 'Registrati', onclick: () => modulo(!nuovo) }));
     form.onsubmit = async e => {
       e.preventDefault();
       errore.textContent = '';
       try {
         const out = await api(nuovo ? 'api/account' : 'api/accesso', 'POST', Object.fromEntries(new FormData(form)));
+        if (out.daVerificare) return messaggio('Controlla la posta', 'Ti abbiamo scritto: apri il link per attivare l\'account. Guarda anche nello spam.');
         salva(out.token);
         imposta(out.cliente);
         await profilo();
@@ -51,6 +54,41 @@
     };
     dlg.replaceChildren(testa(nuovo ? 'Crea il tuo account' : 'Accedi'), form);
   }
+
+  const messaggio = (titolo, testo) => dlg.replaceChildren(testa(titolo), el('p', { textContent: testo }));
+
+  // Modulo a un campo per recupero, nuova password e conferma dell'email
+  function unCampo(titolo, etichetta, props, testoBottone, invia) {
+    const input = el('input', { required: true, ...props });
+    const errore = el('p', { className: 'allarme' });
+    errore.setAttribute('role', 'alert');
+    const form = el('form', { className: 'modulo' }, el('label', {}, etichetta, input), errore, el('button', { className: 'btn', textContent: testoBottone }));
+    form.onsubmit = async e => {
+      e.preventDefault();
+      errore.textContent = '';
+      try { await invia(input.value); } catch (err) { errore.textContent = err.message; }
+    };
+    dlg.replaceChildren(testa(titolo), form);
+  }
+  const entra = out => { salva(out.token); imposta(out.cliente); return profilo(); };
+  const recupero = () => unCampo('Password dimenticata', 'La tua email', { type: 'email', autocomplete: 'email', maxLength: 120 }, 'Mandami il link', async email => {
+    await api('api/recupero', 'POST', { email });
+    messaggio('Controlla la posta', 'Se esiste un account con questa email, riceverai un link per scegliere una nuova password.');
+  });
+
+  // Apertura dai link ricevuti per email (il gettone sta dopo il #, non arriva nei registri)
+  function daLink() {
+    const m = location.hash.match(/^#(verifica|password)=([\w.-]+)$/);
+    if (!m) return;
+    history.replaceState(null, '', location.pathname);
+    const [, tipo, gettone] = m;
+    if (tipo === 'verifica') unCampo('Conferma la tua email', 'Scrivi la password che hai scelto', { type: 'password', autocomplete: 'current-password', maxLength: 200 }, 'Attiva account',
+      async password => entra(await api('api/verifica', 'POST', { token: gettone, password })));
+    else unCampo('Nuova password', 'Almeno 8 caratteri', { type: 'password', autocomplete: 'new-password', minLength: 8, maxLength: 200 }, 'Salva password',
+      async password => entra(await api('api/nuova-password', 'POST', { token: gettone, password })));
+    if (!dlg.open) dlg.showModal();
+  }
+  window.addEventListener('hashchange', daLink);
 
   function riordina(o) {
     for (const r of o.righe) {
@@ -93,5 +131,6 @@
     dlg.showModal();
   };
   imposta(null);
+  daLink();
   if (token()) api('api/account').then(d => imposta(d.cliente)).catch(e => { if (e.status === 401) salva(); });
 })();

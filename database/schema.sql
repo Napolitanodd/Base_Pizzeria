@@ -28,4 +28,6 @@ create table if not exists public.nexora_clienti (
 alter table public.nexora_clienti enable row level security;
 revoke all on public.nexora_clienti from anon, authenticated;
 grant select, insert, delete on public.nexora_clienti to service_role;
+alter table public.nexora_clienti add column if not exists verificata boolean not null default false;
+grant update on public.nexora_clienti to service_role;
 create index if not exists nexora_ordini_cliente on public.nexora_ordini ((dati->>'clienteId'));

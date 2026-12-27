@@ -37,8 +37,14 @@ Il sito si installa come app (Android: **Installa app**; iPhone: Safari > Condiv
 
 Il cliente può registrarsi con nome, email e password, rivedere i suoi ordini e
 riordinare. Ordinare senza account resta possibile. Le password sono salvate solo come
-impronta scrypt. Non c'è ancora il recupero della password (serve un servizio email).
-Prima di un uso reale aggiungi l'informativa privacy del locale.
+impronta scrypt.
+
+**Email** (verifica dell'indirizzo e recupero password): crea un account gratuito su
+https://www.brevo.com, verifica un mittente e imposta su Render `BREVO_API_KEY` e
+`EMAIL_MITTENTE`. Senza queste due variabili gli account funzionano senza verifica.
+
+**Privacy**: la pagina `privacy.html` prende il titolare da `TITOLARE_NOME`,
+`TITOLARE_INDIRIZZO` e `TITOLARE_EMAIL`. È un modello: falla controllare prima dell'uso reale.
 
 ## Database e gestione
 

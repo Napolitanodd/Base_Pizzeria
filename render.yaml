@@ -12,6 +12,16 @@ services:
         value: 0.0.0.0
       - key: PIN
         sync: false # lo scegli tu durante la pubblicazione (almeno 8 caratteri)
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_MITTENTE
+        sync: false
+      - key: TITOLARE_NOME
+        sync: false
+      - key: TITOLARE_INDIRIZZO
+        sync: false
+      - key: TITOLARE_EMAIL
+        sync: false
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SECRET_KEY

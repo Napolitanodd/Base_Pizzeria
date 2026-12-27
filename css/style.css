@@ -180,3 +180,11 @@ body { padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
 .modulo input, #account details input { display:block; width:100%; margin-top:6px; font:inherit; color:var(--testo); background:#0a1426; border:1px solid var(--linea); border-radius:10px; padding:10px; }
 #account > .btn { width:100%; margin:14px 0; }
 @media (max-width:420px) { .top .logo span { display:none; } .top .btn { padding:8px 12px; } }
+/* Carattere del quaderno, servito dal nostro sito (nessuna richiesta a terzi) */
+@font-face { font-family:Caveat; font-weight:600; font-display:swap; src:url(../font/caveat-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family:Caveat; font-weight:700; font-display:swap; src:url(../font/caveat-latin-700-normal.woff2) format('woff2'); }
+.piede { text-align:center; padding:24px 5%; }
+.piede a, .testo a, form > a, .modulo a { color:var(--ciano); }
+.testo { max-width:760px; margin:0 auto; line-height:1.6; }
+.consenso { display:block; margin:10px 0; }
+.consenso input { width:auto; }
