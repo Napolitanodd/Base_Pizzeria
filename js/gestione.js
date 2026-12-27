@@ -30,7 +30,7 @@
     numeri('#medie', [['Media clienti al giorno', num(s.medie.clientiGiorno)], ['Media incasso al giorno', euro(s.medie.incassoGiorno)],
       ['Spesa media per cliente', euro(s.medie.spesaCliente)], ['Scontrino medio', euro(s.medie.scontrino)],
       ['Clienti totali', num(s.totale.clienti)], ['Incasso totale', euro(s.totale.incasso)],
-      ['Giorni con ordini', num(s.giorniAttivi)], ['Ordini annullati', num(s.annullati)]]);
+      ['Giorni con ordini', num(s.giorniAttivi)], ['Ordini annullati', num(s.annullati)], ['Account registrati', num(s.registrati)]]);
     const max = Math.max(1, ...s.ultimi.map(g => g.incasso));
     const mostra = g => { $('#dettaglio').textContent = `${data(g.giorno)}: ${euro(g.incasso)}, ${g.clienti} clienti, ${g.pizze} pizze`; };
     $('#grafico').replaceChildren(...s.ultimi.map(g => {

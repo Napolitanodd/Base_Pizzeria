@@ -11,7 +11,9 @@ window.Ordini = (function () {
   async function api(path, opts = {}) {
     let pin = '';
     try { pin = sessionStorage.getItem('pin') || ''; } catch {}
-    const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', 'X-Pin': pin } });
+    let gettone = '';
+    try { gettone = localStorage.getItem('nexora-token') || ''; } catch {}
+    const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', 'X-Pin': pin, ...(gettone ? { Authorization: 'Bearer ' + gettone } : {}) } });
     if (!(res.headers.get('content-type') || '').includes('application/json')) {
       // Hosting statico (es. GitHub Pages): l'API non esiste
       if (res.status === 404 || res.status === 405) { demo = true; return null; }

@@ -33,6 +33,13 @@ Il sito si installa come app (Android: **Installa app**; iPhone: Safari > Condiv
 **Aggiungi alla schermata Home**). In basso ci sono tre sezioni: **Ordina** (libera),
 **Cucina** e **Gestione** (protette dalla password impostata in `PIN`).
 
+## Account dei clienti
+
+Il cliente può registrarsi con nome, email e password, rivedere i suoi ordini e
+riordinare. Ordinare senza account resta possibile. Le password sono salvate solo come
+impronta scrypt. Non c'è ancora il recupero della password (serve un servizio email).
+Prima di un uso reale aggiungi l'informativa privacy del locale.
+
 ## Database e gestione
 
 La pagina `/gestione.html` (protetta dal PIN) mostra clienti, incassi, medie, pizze più

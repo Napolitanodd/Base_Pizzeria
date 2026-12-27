@@ -8,6 +8,7 @@ const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
 const PIN = process.env.PIN || '';
 const archivio = require('./server-lib/db.js')(__dirname);
+const account = require('./server-lib/account.js');
 const { calcola, nomi } = require('./server-lib/statistiche.js');
 const LOCALE = ['127.0.0.1', 'localhost', '::1'].includes(HOST);
 if (!LOCALE && PIN.length < 8) {
@@ -65,6 +66,50 @@ function valida(b) {
   };
 }
 
+// Registrazione, accesso, profilo ed eliminazione dell'account dei clienti
+async function clienti(req, res, percorso) {
+  const pubblico = c => ({ nome: c.nome, email: c.email });
+  const ip = cliente(req);
+  if (percorso === 'account' && req.method === 'POST') {
+    if (troppi('registra:' + ip, 10, 3600000)) return json(res, 429, { errore: 'Troppe registrazioni, riprova più tardi' });
+    const b = await corpo(req);
+    const nome = testo(b.nome, 60), email = testo(b.email, 120).toLowerCase(), password = String(b.password ?? '');
+    if (!nome) return json(res, 400, { errore: 'Manca il nome' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(res, 400, { errore: 'Email non valida' });
+    if (password.length < 8 || password.length > 200) return json(res, 400, { errore: 'La password deve avere almeno 8 caratteri' });
+    const c = await archivio.creaCliente({ nome, email, password: await account.cifra(password) });
+    return json(res, 201, { token: account.crea(c.id), cliente: pubblico(c) });
+  }
+  if (percorso === 'accesso' && req.method === 'POST') {
+    const b = await corpo(req);
+    const email = testo(b.email, 120).toLowerCase(), password = String(b.password ?? '').slice(0, 200);
+    if (bloccato('login:' + ip, 20) || bloccato('login:' + email, 10)) return json(res, 429, { errore: 'Troppi tentativi, attendi 5 minuti' });
+    const c = await archivio.clientePerEmail(email);
+    if (!c || !await account.verifica(password, c.password)) {
+      troppi('login:' + ip, 20, 300000); troppi('login:' + email, 10, 300000);
+      return json(res, 401, { errore: 'Email o password errate' });
+    }
+    return json(res, 200, { token: account.crea(c.id), cliente: pubblico(c) });
+  }
+  const id = account.leggi(req);
+  const c = id && await archivio.clientePerId(id);
+  if (!c) return json(res, 401, { errore: 'Accedi di nuovo' });
+  if (percorso === 'account' && req.method === 'GET') {
+    const ordini = (await archivio.ordiniDi(c.id)).map(({ id, creato, stato, totale, righe }) => ({ id, creato, stato, totale, righe }));
+    return json(res, 200, { cliente: pubblico(c), ordini });
+  }
+  if (percorso === 'account' && req.method === 'DELETE') {
+    if (bloccato('login:' + c.email, 10)) return json(res, 429, { errore: 'Troppi tentativi, attendi 5 minuti' });
+    if (!await account.verifica(String((await corpo(req)).password ?? '').slice(0, 200), c.password)) {
+      troppi('login:' + c.email, 10, 300000);
+      return json(res, 400, { errore: 'Password errata' });
+    }
+    await archivio.eliminaCliente(c.id);
+    return json(res, 200, { ok: true });
+  }
+  return json(res, 405, { errore: 'Metodo non ammesso' });
+}
+
 const corpo = req => new Promise((ok, ko) => {
   let s = '';
   req.on('data', d => { s += d; if (s.length > 50000) { req.destroy(); ko(new Error('Troppo grande')); } });
@@ -74,13 +119,16 @@ const corpo = req => new Promise((ok, ko) => {
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x').pathname;
+    const a = url.match(/^\/api\/(account|accesso)$/);
+    if (a) return await clienti(req, res, a[1]);
     const m = url.match(/^\/api\/(ordini|statistiche|magazzino)(?:\/(\d{1,12}))?$/);
     if (m) {
       const [, cosa, id] = m;
       // L'unica operazione pubblica è inviare un ordine
       if (cosa === 'ordini' && !id && req.method === 'POST') {
         if (troppi('ordini:' + cliente(req), 30, 60000)) return json(res, 429, { errore: 'Troppi ordini ravvicinati, riprova tra un minuto' });
-        return json(res, 201, await archivio.aggiungiOrdine(valida(await corpo(req))));
+        const dati = valida(await corpo(req)), clienteId = account.leggi(req);
+        return json(res, 201, await archivio.aggiungiOrdine(clienteId ? { ...dati, clienteId } : dati));
       }
       if (PIN && bloccato('pin:' + cliente(req), 10)) return json(res, 429, { errore: 'Troppi tentativi, attendi 5 minuti' });
       if (PIN && req.headers['x-pin'] !== PIN) {
@@ -94,8 +142,8 @@ http.createServer(async (req, res) => {
         return o ? json(res, 200, o) : json(res, 400, { errore: 'Richiesta non valida' });
       }
       if (cosa === 'statistiche' && !id && req.method === 'GET') {
-        const [ordini, movimenti] = await Promise.all([archivio.tutti(), archivio.movimenti()]);
-        return json(res, 200, { archivio: archivio.tipo, ...calcola(ordini, movimenti) });
+        const [ordini, movimenti, registrati] = await Promise.all([archivio.tutti(), archivio.movimenti(), archivio.contaClienti()]);
+        return json(res, 200, { archivio: archivio.tipo, registrati, ...calcola(ordini, movimenti) });
       }
       if (cosa === 'magazzino' && !id && req.method === 'POST') {
         const b = await corpo(req), quantita = Number(b.quantita);

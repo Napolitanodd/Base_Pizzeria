@@ -1,4 +1,5 @@
 node_modules/
 ordini.json
 magazzino.json
+clienti.json
 .DS_Store

@@ -16,3 +16,16 @@ alter table public.nexora_ordini enable row level security;
 alter table public.nexora_magazzino enable row level security;
 revoke all on public.nexora_ordini, public.nexora_magazzino from anon, authenticated;
 grant select, insert, update on public.nexora_ordini, public.nexora_magazzino to service_role;
+
+-- Account dei clienti (password salvata solo come impronta scrypt)
+create table if not exists public.nexora_clienti (
+  id bigint generated always as identity primary key,
+  creato timestamptz not null default now(),
+  email text not null unique,
+  nome text not null,
+  password text not null
+);
+alter table public.nexora_clienti enable row level security;
+revoke all on public.nexora_clienti from anon, authenticated;
+grant select, insert, delete on public.nexora_clienti to service_role;
+create index if not exists nexora_ordini_cliente on public.nexora_ordini ((dati->>'clienteId'));

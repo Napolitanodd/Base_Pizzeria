@@ -182,7 +182,7 @@
         el('div', {}, el('button', { textContent: '−', ariaLabel: 'Una in meno', onclick: () => cambia(-1) }),
           el('button', { textContent: '+', ariaLabel: 'Una in più', onclick: () => cambia(1) })));
     });
-    const campo = (name, placeholder, required) => el('input', { name, placeholder, required, value: vecchi[name], maxLength: name === 'note' ? 300 : name === 'nome' ? 60 : 30 });
+    const campo = (name, placeholder, required) => el('input', { name, placeholder, required, value: vecchi[name] || (name === 'nome' ? window.Account?.nome || '' : ''), maxLength: name === 'note' ? 300 : name === 'nome' ? 60 : 30 });
     // Contanti: si può indicare la banconota per preparare il resto
     const pagaCon = campo('pagaCon', 'Con quanto paghi? (facoltativo, per il resto)');
     Object.assign(pagaCon, { type: 'number', step: '0.01', min: totale.toFixed(2), max: 1000, inputMode: 'decimal' });
