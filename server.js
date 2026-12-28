@@ -236,4 +236,9 @@ http.createServer(async (req, res) => {
   } catch (e) {
     if (!res.headersSent) json(res, e.status || 400, { errore: e.message });
   }
-}).listen(PORT, HOST, () => console.log(`Sito: http://localhost:${PORT}  Cucina: http://localhost:${PORT}/cucina.html`));
+}).listen(PORT, HOST, () => {
+  console.log(`Sito: http://localhost:${PORT}  Cucina: http://localhost:${PORT}/cucina.html`);
+  // Solo presenza, mai i valori: serve a capire dai registri cosa è configurato
+  const stato = nome => `${nome} ${process.env[nome] ? 'presente' : 'MANCANTE'}`;
+  console.log(`Email ${posta.attiva ? 'attive' : 'NON attive'} (${stato('BREVO_API_KEY')}, ${stato('EMAIL_MITTENTE')})`);
+});
