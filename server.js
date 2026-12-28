@@ -214,8 +214,8 @@ http.createServer(async (req, res) => {
         return o ? json(res, 200, o) : json(res, 400, { errore: 'Richiesta non valida' });
       }
       if (cosa === 'statistiche' && !id && req.method === 'GET') {
-        const [ordini, movimenti, registrati] = await Promise.all([archivio.tutti(), archivio.movimenti(), archivio.contaClienti()]);
-        return json(res, 200, { archivio: archivio.tipo, registrati, ...calcola(ordini, movimenti) });
+        const [ordini, movimenti, elenco] = await Promise.all([archivio.tutti(), archivio.movimenti(), archivio.elencoClienti()]);
+        return json(res, 200, { archivio: archivio.tipo, registrati: elenco.length, clienti: elenco, ...calcola(ordini, movimenti) });
       }
       if (cosa === 'magazzino' && !id && req.method === 'POST') {
         const b = await corpo(req), quantita = Number(b.quantita);

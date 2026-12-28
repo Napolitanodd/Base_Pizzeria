@@ -60,7 +60,9 @@ function suSupabase() {
     async clientePerId(id) { return (await rest(`nexora_clienti?select=*&id=eq.${id}`))[0] || null; },
     async creaCliente(c) { return (await rest('nexora_clienti', { method: 'POST', body: c, headers: ritorna }))[0]; },
     async aggiornaCliente(id, campi) { return (await rest(`nexora_clienti?id=eq.${id}`, { method: 'PATCH', body: campi, headers: ritorna }))[0]; },
-    async contaClienti() { return (await tutte('nexora_clienti?select=id&order=id')).length; },
+    async elencoClienti() { // mai le password
+      return (await tutte('nexora_clienti?select=nome,email,verificata,creato&order=id.desc')).map(c => ({ ...c, creato: Date.parse(c.creato) }));
+    },
     async ordiniDi(id) { return (await rest(`nexora_ordini?select=*&dati->>clienteId=eq.${id}&order=id.desc&limit=30`)).map(ordine); },
     async eliminaCliente(id) {
       // Gli ordini restano per la contabilità, ma senza dati personali
@@ -105,7 +107,7 @@ function suFile(cartella) {
     async clientePerId(id) { return clienti.dati.find(c => c.id === id) || null; },
     async creaCliente(c) {
       if (clienti.dati.some(x => x.email === c.email)) throw Object.assign(new Error('Questa email è già registrata'), { status: 409 });
-      const nuovo = { verificata: false, ...c, id: clienti.dati.reduce((n, x) => Math.max(n, x.id), 0) + 1 };
+      const nuovo = { verificata: false, creato: Date.now(), ...c, id: clienti.dati.reduce((n, x) => Math.max(n, x.id), 0) + 1 };
       clienti.dati.push(nuovo); clienti.salva();
       return nuovo;
     },
@@ -114,7 +116,9 @@ function suFile(cartella) {
       Object.assign(c, campi); clienti.salva();
       return c;
     },
-    async contaClienti() { return clienti.dati.length; },
+    async elencoClienti() {
+      return clienti.dati.map(({ nome, email, verificata, creato }) => ({ nome, email, verificata, creato })).reverse();
+    },
     async ordiniDi(id) { return ordini.dati.filter(o => o.clienteId === id).reverse().slice(0, 30); },
     async eliminaCliente(id) {
       for (const o of ordini.dati) if (o.clienteId === id) { delete o.clienteId; o.nome = 'Cliente'; o.note = ''; o.intolleranze = []; }

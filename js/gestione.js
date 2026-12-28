@@ -41,6 +41,9 @@
     mostra(s.ultimi.at(-1));
     tabella('#giorni', ['Giorno', 'Clienti', 'Pizze', 'Incasso'], s.ultimi.map(g => [data(g.giorno), g.clienti, g.pizze, euro(g.incasso)]));
     tabella('#top', ['Pizza', 'Quantità'], s.top.length ? s.top : [['Ancora nessun ordine', '']]);
+    tabella('#clienti', ['Nome', 'Email', 'Email confermata', 'Registrato il'], s.clienti.length ? s.clienti.map(c =>
+      [c.nome, c.email, c.verificata ? '✅ sì' : '❌ no', c.creato ? new Date(c.creato).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }) : '—'])
+      : [['Ancora nessun cliente registrato', '', '', '']]);
     const select = $('#carico select');
     if (!select.options.length) select.append(...s.ingredienti.map(i => new Option(i.nome, i.id)));
     // Prima quelli che stanno finendo, poi i più consumati
